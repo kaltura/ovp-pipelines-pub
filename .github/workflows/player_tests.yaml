@@ -31,7 +31,7 @@ on:
         description: "which node version to use - example: '17.x/18.x'"
         required: false
         type: string
-        default: '17.x'        
+        default: '17.x'
 
 jobs:
   set-matrix:
@@ -55,7 +55,7 @@ jobs:
 
   prepare:
     runs-on:
-      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -69,7 +69,7 @@ jobs:
           GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Remove temporary .npmrc
         run: rm -f .npmrc
-  
+
   running-tests:
     needs: [set-matrix, prepare]
     strategy:

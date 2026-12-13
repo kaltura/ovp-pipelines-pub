@@ -79,7 +79,8 @@ on:
 jobs:
   accept-prod:
     if: ${{ inputs.env == 'prod' }}
-    runs-on: ubuntu-latest
+    runs-on:
+      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
     name: Accept Prod
     environment: Prod
     steps:

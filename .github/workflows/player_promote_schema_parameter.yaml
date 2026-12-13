@@ -29,7 +29,8 @@ on:
 
 jobs:
   promote-schema:
-    runs-on: [ ubuntu-latest ]
+    runs-on:
+      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       id-token: write
       contents: read

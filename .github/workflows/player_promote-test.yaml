@@ -32,7 +32,8 @@ jobs:
       promotion-type: ${{ inputs.promotion-type }}
       schema-type: ${{ inputs.schema-type }}
   check-secret:
-    runs-on: ubuntu-latest
+    runs-on:
+      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       exists: ${{ steps.check-secret.outputs.exists }}
     steps:

@@ -33,7 +33,8 @@ on:
 jobs:
   retrieve-parameters:
     name: build-kconf
-    runs-on: ubuntu-latest
+    runs-on:
+      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       id-token: write
       contents: read
@@ -129,7 +130,8 @@ jobs:
           echo "params=${PARAMS}" >> $GITHUB_OUTPUT
   deploy-kconf:
     name: deploy-kconf
-    runs-on: ubuntu-latest
+    runs-on:
+      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
     needs: [retrieve-parameters]
     env:
       PRODUCT_VERSION_PARAM_BASE_NAME: /player/versions/uiconf

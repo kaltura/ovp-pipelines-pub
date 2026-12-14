@@ -35,8 +35,7 @@ on:
 
 jobs:
   set-matrix:
-    runs-on:
-      - codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
@@ -54,8 +53,7 @@ jobs:
           fi
 
   prepare:
-    runs-on:
-      - codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

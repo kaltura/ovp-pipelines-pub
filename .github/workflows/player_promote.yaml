@@ -79,8 +79,7 @@ jobs:
       schema-type: ${{ inputs.schema-type }}
       plugin-name: ${{ inputs.plugin-name }}
   check-secret:
-    runs-on:
-      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       exists: ${{ steps.check-secret.outputs.exists }}
     steps:

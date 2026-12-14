@@ -36,7 +36,7 @@ on:
 jobs:
   set-matrix:
     runs-on:
-      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
+      - codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:

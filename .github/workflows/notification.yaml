@@ -25,8 +25,7 @@ on:
 
 jobs:
   notification:
-    runs-on:
-      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3

@@ -39,8 +39,7 @@ env:
 jobs:
   update-schema:
     name: update-schema-paramater-store
-    runs-on:
-      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       id-token: write
       contents: read

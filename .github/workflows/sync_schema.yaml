@@ -30,8 +30,7 @@ env:
 jobs:
   sync-schema:
     name: Sync Schema
-    runs-on:
-      - codebuild-ovp-lightweight-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       id-token: write
       contents: read
@@ -116,4 +115,3 @@ jobs:
                 echo "Updated ${playkit} with ${VERSION}"
             done
         done
-        

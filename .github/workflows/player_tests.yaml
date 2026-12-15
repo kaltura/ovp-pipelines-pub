@@ -35,27 +35,25 @@ on:
 
 jobs:
   set-matrix:
-    runs-on:
-      - codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
     steps:
       - name: set matrix
         id: set-matrix
         run: |
-          if [ ${{ inputs.run-on-ubuntu }} = 'true' ] && [ ${{ inputs.run-on-macos }} = 'true' ]; then
-            echo "matrix=[\"ubuntu-latest\",\"macos-latest\"]" >> $GITHUB_OUTPUT
-          elif [ ${{ inputs.run-on-ubuntu }} = 'true' ]; then
+          # GitHub-hosted runners are disabled in the enterprise; macOS has no CodeBuild runner, so it runs on Linux
+          if [ ${{ inputs.run-on-macos }} = 'true' ]; then
+            echo "::warning::run-on-macos is not supported on CodeBuild runners; running on Linux instead"
+          fi
+          if [ ${{ inputs.run-on-ubuntu }} = 'true' ] || [ ${{ inputs.run-on-macos }} = 'true' ]; then
             echo "matrix=[\"ubuntu-latest\"]" >> $GITHUB_OUTPUT
-          elif [ ${{ inputs.run-on-macos }} = 'true' ]; then
-            echo "matrix=[\"macos-latest\"]" >> $GITHUB_OUTPUT
           else
             "matrix=[]" >> $GITHUB_OUTPUT
           fi
 
   prepare:
-    runs-on:
-      - codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -75,7 +73,7 @@ jobs:
     strategy:
       matrix:
         os: ${{ fromJSON(needs.set-matrix.outputs.matrix) }}
-    runs-on: ${{ matrix.os }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout
         uses: actions/checkout@v3

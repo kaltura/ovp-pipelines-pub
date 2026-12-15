@@ -32,7 +32,7 @@ on:
         required: false
         type: string
       os:
-        description: "which ubuntu version to use - example: 'ubuntu-latest'"
+        description: "deprecated, ignored: jobs run on CodeBuild runners"
         required: false
         type: string
         default: 'ubuntu-latest'
@@ -49,7 +49,7 @@ on:
 
 jobs:
   upload-to-npm:
-    runs-on: ${{ inputs.os }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     outputs:
       name: ${{ steps.name.outputs.name }}
       version: ${{ steps.version.outputs.version }}

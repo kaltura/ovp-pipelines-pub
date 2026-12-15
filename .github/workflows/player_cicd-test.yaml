@@ -71,7 +71,7 @@ on:
         type: string
         default: '17.x'
       os:
-        description: "which ubuntu version to use - example: 'ubuntu-latest'"
+        description: "deprecated, ignored: jobs run on CodeBuild runners"
         required: false
         type: string
         default: 'ubuntu-latest'

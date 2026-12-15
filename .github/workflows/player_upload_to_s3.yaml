@@ -69,7 +69,7 @@ jobs:
     needs: get-accounts
     strategy:
       matrix: ${{fromJSON(needs.get-accounts.outputs.accounts)}}
-    runs-on: ${{ matrix.os }}
+    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
     permissions:
       id-token: write
       contents: read

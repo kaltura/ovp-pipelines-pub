@@ -48,24 +48,8 @@ jobs:
             "matrix=[]" >> $GITHUB_OUTPUT
           fi
 
-  prepare:
-    runs-on: codebuild-ovp-runner-${{ github.run_id }}-${{ github.run_attempt }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-      - name: Create temporary .npmrc
-        run: |
-          echo "@kaltura:registry=https://npm.pkg.github.com" > .npmrc
-          echo "//npm.pkg.github.com/:_authToken=\${GIT_TOKEN}" >> .npmrc
-      - name: Preinstall
-        run: npx --yes --prefer-online --registry=https://npm.pkg.github.com --package @kaltura/kaltura-tools@latest kaltura-tools check --root=.
-        env:
-          GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Remove temporary .npmrc
-        run: rm -f .npmrc
-
   running-tests:
-    needs: [set-matrix, prepare]
+    needs: [set-matrix]
     strategy:
       matrix:
         os: ${{ fromJSON(needs.set-matrix.outputs.matrix) }}

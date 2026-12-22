@@ -194,6 +194,24 @@ jobs:
           done
 
           echo "envs=${ENVIRONMENTS[@]}" >> $GITHUB_OUTPUT
+      - name: Setup JFrog
+        uses: jfrog/setup-jfrog-cli@v4
+        id: setup-jfrog
+        env:
+          JF_URL: https://kalturaa.jfrog.io
+        with:
+          oidc-provider-name: ovp-github-oidc
+      - name: Install yq
+        env:
+          YQ_VERSION: v4.55.1
+          YQ_SHA256: 6e92be74575f4a03255b0aff9f7fcba37071a26c955387d4f62ca21ed4e190e9
+          JFROG_TOKEN: ${{ steps.setup-jfrog.outputs.oidc-token }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer ${JFROG_TOKEN}" -o /usr/local/bin/yq \
+            "https://kalturaa.jfrog.io/artifactory/devops-generic-github-releases-remote/mikefarah/yq/releases/download/${YQ_VERSION}/yq_linux_amd64"
+          echo "${YQ_SHA256}  /usr/local/bin/yq" | sha256sum -c -
+          chmod +x /usr/local/bin/yq
+          yq --version
       - name: Update Helm Values
         id: update_schema
         env:

@@ -7,7 +7,8 @@ on:
       PLAYER_NPM_TOKEN:
         required: true
       PLAYER_GITHUB_BOT_TOKEN:
-        required: true
+        description: "deprecated, unused: releases use the CI GitHub App token"
+        required: false
     inputs:
       env:
         description: "env - example: 'qa/prod'"
@@ -51,10 +52,14 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       full-npm-name: ${{ steps.full_npm_name.outputs.full_npm_name }}
     steps:
+      - name: GitHub App token
+        id: app-token
+        if: ${{ inputs.env == 'prod' }}
+        uses: kaltura/ovp-pipelines/.github/actions/github-app-token@v4
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          token: ${{ secrets.PLAYER_GITHUB_BOT_TOKEN }}
+          token: ${{ steps.app-token.outputs.token || github.token }}
       - name: Node.js version ${{ inputs.node-version }}
         uses: Wandalen/wretry.action@v1.0.36
         with:
@@ -157,6 +162,25 @@ jobs:
           GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           KALTURA_JFROG_TOKEN: ${{ steps.setup-jfrog.outputs.oidc-token }}
 
+      # Default branch takes PRs only; runs before publish so a failed push doesn't burn an npm version.
+      - name: Push release branch and tag, open PR
+        if: ${{ inputs.env == 'prod' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          version=$(npx -c 'echo "$npm_package_version"')
+          base="${GITHUB_REF_NAME}"
+          branch="release/v${version}"
+          git push --no-verify origin "HEAD:refs/heads/${branch}"
+          git push --no-verify origin "v${version}"
+          title="chore(release): ${version}"
+          body="Release commit from ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. The same run publishes v${version} to npm. Merge with a merge commit (not squash) so the tag stays on ${base}."
+          if ! gh pr create --base "${base}" --head "${branch}" --title "${title}" --body "${body}"; then
+            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/${base}...${branch}?expand=1"
+            echo "::warning::Could not open the release PR. Open it here: ${url}"
+            echo "### Open the release PR: ${url}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Npm publish
         run: |
           npm set registry "https://registry.npmjs.org"
@@ -174,11 +198,11 @@ jobs:
           NPM_TOKEN: ${{ secrets.PLAYER_NPM_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.PLAYER_NPM_TOKEN }}
 
-      - name: Npm run pushTaggedRelease and create github release
+      - name: Create GitHub release
         if: ${{ inputs.env == 'prod' }}
-        run: |
-          npm run pushTaggedRelease
-          npx conventional-github-releaser -p angular -t ${{ secrets.PLAYER_GITHUB_BOT_TOKEN }} || true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: npx conventional-github-releaser -p angular -t "$GH_TOKEN" || true
 
       - name: Output name
         id: name
